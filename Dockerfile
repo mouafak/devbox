@@ -18,6 +18,16 @@ RUN mkdir -p /etc/docker \
 RUN curl -fsSL https://deb.nodesource.com/setup_lts.x | bash - \
  && apt-get install -y nodejs && npm install -g @devcontainers/cli
 
+# Outils pour Claude Code et le diagnostic
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      python3 python3-venv python3-pip build-essential \
+      ripgrep fd-find tree \
+      lsof iproute2 netcat-openbsd procps dnsutils \
+ && rm -rf /var/lib/apt/lists/*
+# Bibliothèques système de Chromium ; les navigateurs eux-mêmes restent dans
+# ~/.cache/ms-playwright (volume devbox-home), téléchargés par Playwright au besoin
+RUN npx -y playwright install-deps chromium && rm -rf /var/lib/apt/lists/*
+
 # code-server (VS Code dans le navigateur)
 RUN curl -fsSL https://code-server.dev/install.sh | sh
 
