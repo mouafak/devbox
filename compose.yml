@@ -18,7 +18,7 @@ services:
     pids_limit: 4096
     cpu_shares: 512                   # les sites passent avant en cas de charge
     networks: [devnet]
-
+    stop_grace_period: 30s            # laisse le Docker interne arrêter les conteneurs des projets
 volumes:
   devbox-home:
   devbox-docker:
