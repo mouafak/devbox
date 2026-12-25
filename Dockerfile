@@ -3,8 +3,8 @@ FROM ubuntu:24.04
 # Ubuntu 24.04 contient déjà un utilisateur « ubuntu » en UID 1000 : on le remplace
 RUN userdel -r ubuntu || true
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-      ca-certificates curl git zsh tmux jq unzip less vim openssh-client gosu \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+      ca-certificates curl git zsh tmux jq unzip less vim openssh-client gosu tini \
  && rm -rf /var/lib/apt/lists/*
 
 # Moteur Docker interne (ne fonctionne qu'avec le runtime Sysbox)
@@ -14,7 +14,7 @@ RUN curl -fsSL https://get.docker.com | sh
 RUN mkdir -p /etc/docker \
  && echo '{"features":{"containerd-snapshotter":false}}' > /etc/docker/daemon.json
 
-# Node LTS + CLI Dev Containers
+# Node LTS + CLI Dev ContainersS
 RUN curl -fsSL https://deb.nodesource.com/setup_lts.x | bash - \
  && apt-get install -y nodejs && npm install -g @devcontainers/cli
 
@@ -45,4 +45,4 @@ RUN install -d -m 755 /etc/apt/keyrings \
 
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
-ENTRYPOINT ["/entrypoint.sh"]
+ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/entrypoint.sh"]
